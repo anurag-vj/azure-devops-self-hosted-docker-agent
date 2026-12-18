@@ -126,6 +126,8 @@ pool:
 
 The agent can run `docker` commands through the host Docker Desktop daemon. Treat pipelines that use this pool as trusted: mounting the Docker socket gives jobs powerful access to that host.
 
+At startup, the container detects the mounted socket's group, grants that group to the `azp` user, and then runs the agent as `azp`. This avoids hardcoding a Docker socket group ID that can differ between hosts.
+
 ## Daily commands and maintenance
 
 - Stop without removing the registration: `docker compose stop`.
@@ -134,7 +136,7 @@ The agent can run `docker` commands through the host Docker Desktop daemon. Trea
 - Restart an agent: `docker compose restart`.
 - To remove the container and its local work cache: `docker compose down -v`. The next `docker compose up -d` re-registers it using the configured agent name.
 
-### Fix work-directory permission errors
+## Fix work-directory permission errors
 
 If a job reports `Access to the path '/azp/_work/_tool' is denied`, the existing
 `azp-work` volume may be owned by root. Stop the agent, repair the volume once

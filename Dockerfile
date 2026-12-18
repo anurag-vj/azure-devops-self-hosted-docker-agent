@@ -22,7 +22,7 @@ WORKDIR /azp
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
       ca-certificates curl wget unzip tar gzip git jq gnupg \
-      lsb-release apt-transport-https bash procps \
+      lsb-release apt-transport-https bash procps gosu \
       libicu72 libkrb5-3 zlib1g \
       openjdk-17-jdk-headless maven \
       nodejs npm python3 python3-pip python3-venv && \
@@ -110,9 +110,10 @@ RUN useradd --create-home --shell /bin/bash azp && \
     chown -R azp:azp /azp
 
 COPY --chown=azp:azp start.sh /azp/start.sh
-RUN chmod 0755 /azp/start.sh
+COPY --chown=root:root entrypoint.sh /azp/entrypoint.sh
+RUN chmod 0755 /azp/start.sh /azp/entrypoint.sh
 
-USER azp
+USER root
 WORKDIR /azp
 
-ENTRYPOINT ["./start.sh"]
+ENTRYPOINT ["./entrypoint.sh"]
