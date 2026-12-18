@@ -106,6 +106,7 @@ RUN set -eux; \
 
 # 10. Non-root user
 RUN useradd --create-home --shell /bin/bash azp && \
+    mkdir -p /azp/_work && \
     chown -R azp:azp /azp
 
 COPY --chown=azp:azp start.sh /azp/start.sh

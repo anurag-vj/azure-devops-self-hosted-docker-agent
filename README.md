@@ -133,3 +133,19 @@ The agent can run `docker` commands through the host Docker Desktop daemon. Trea
 - Rebuild after changing the Dockerfile: `docker compose build --no-cache` then `docker compose up -d`.
 - Restart an agent: `docker compose restart`.
 - To remove the container and its local work cache: `docker compose down -v`. The next `docker compose up -d` re-registers it using the configured agent name.
+
+### Fix work-directory permission errors
+
+If a job reports `Access to the path '/azp/_work/_tool' is denied`, the existing
+`azp-work` volume may be owned by root. Stop the agent, repair the volume once
+as root, then rebuild and start the agent:
+
+```powershell
+docker compose stop
+docker compose run --rm --no-deps --user root --entrypoint /bin/chown azure-devops-agent -R azp:azp /azp/_work
+docker compose build azure-devops-agent
+docker compose up -d --force-recreate azure-devops-agent
+```
+
+The image now creates `/azp/_work` with the agent user's ownership, so newly
+created volumes inherit the correct permissions.
